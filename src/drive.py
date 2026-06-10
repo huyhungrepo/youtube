@@ -5,13 +5,14 @@ from __future__ import annotations
 import io
 import os
 
-from googleapiclient.discovery import build
 from googleapiclient.http import MediaIoBaseDownload
+
+from .auth import build_service
 
 
 class DriveClient:
     def __init__(self, credentials):
-        self.service = build("drive", "v3", credentials=credentials)
+        self.service = build_service("drive", "v3", credentials)
 
     def resolve_file_id(
         self,

@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import time
 
-from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from googleapiclient.http import MediaFileUpload
 
+from .auth import build_service
 from .config import VideoConfig
 
 # Các mã lỗi HTTP có thể thử lại
@@ -17,7 +17,7 @@ MAX_RETRIES = 5
 
 class YouTubeClient:
     def __init__(self, credentials, default_language: str = "vi"):
-        self.service = build("youtube", "v3", credentials=credentials)
+        self.service = build_service("youtube", "v3", credentials)
         self.default_language = default_language
 
     def upload_video(self, file_path: str, video: VideoConfig) -> str:

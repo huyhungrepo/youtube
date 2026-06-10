@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import os
 
+import httplib2
+import google_auth_httplib2
+from googleapiclient.discovery import build
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
@@ -62,6 +65,19 @@ def get_credentials(
             fh.write(creds.to_json())
 
     return creds
+
+
+def build_service(api_name: str, version: str, credentials: Credentials):
+    """Dựng Google API service, tôn trọng CA hệ thống nếu chạy sau egress proxy.
+
+    httplib2 không tự đọc SSL_CERT_FILE/REQUESTS_CA_BUNDLE, nên ta truyền ca_certs
+    thủ công. Vô hại ở môi trường thường; cần thiết khi chạy sau proxy có CA riêng
+    (ví dụ môi trường Claude Code Routines / CI doanh nghiệp).
+    """
+    ca_certs = os.environ.get("SSL_CERT_FILE") or os.environ.get("REQUESTS_CA_BUNDLE")
+    base_http = httplib2.Http(ca_certs=ca_certs) if ca_certs else httplib2.Http()
+    authed_http = google_auth_httplib2.AuthorizedHttp(credentials, http=base_http)
+    return build(api_name, version, http=authed_http, cache_discovery=False)
 
 
 def _credentials_from_env() -> Credentials | None:
