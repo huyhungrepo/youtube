@@ -32,7 +32,7 @@ from google_auth_oauthlib.flow import Flow  # noqa: E402
 
 from src.auth import CLIENT_SECRET_FILE, SCOPES, TOKEN_FILE  # noqa: E402
 
-REDIRECT_URI = "http://localhost:8080/"
+REDIRECT_URI = "http://localhost"
 STATE_FILE = os.path.join(os.path.dirname(TOKEN_FILE), ".oauth_state.json")
 
 
