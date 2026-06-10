@@ -29,10 +29,18 @@ def get_credentials(
 ) -> Credentials:
     """Lấy credentials hợp lệ, làm mới hoặc chạy OAuth flow nếu cần.
 
-    Lần chạy đầu tiên sẽ mở trình duyệt để người dùng cấp quyền, sau đó lưu
-    token vào ``token.json`` để các lần sau dùng lại (tự refresh khi hết hạn).
+    Thứ tự ưu tiên:
+      1. Biến môi trường (YOUTUBE_CLIENT_ID/SECRET + YOUTUBE_REFRESH_TOKEN)
+         — dùng cho CI/headless, không cần trình duyệt.
+      2. token.json đã lưu (tự refresh khi hết hạn).
+      3. OAuth flow mở trình duyệt (lần đầu, trên máy cá nhân).
     """
     creds: Credentials | None = None
+
+    env_creds = _credentials_from_env()
+    if env_creds is not None:
+        env_creds.refresh(Request())
+        return env_creds
 
     if os.path.exists(token_file):
         creds = Credentials.from_authorized_user_file(token_file, SCOPES)
@@ -54,3 +62,25 @@ def get_credentials(
             fh.write(creds.to_json())
 
     return creds
+
+
+def _credentials_from_env() -> Credentials | None:
+    """Dựng credentials từ biến môi trường (cho CI/headless).
+
+    Cần cả 3 biến: YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET, YOUTUBE_REFRESH_TOKEN.
+    Trả về None nếu thiếu bất kỳ biến nào (để rơi về luồng file/trình duyệt).
+    """
+    client_id = os.environ.get("YOUTUBE_CLIENT_ID")
+    client_secret = os.environ.get("YOUTUBE_CLIENT_SECRET")
+    refresh_token = os.environ.get("YOUTUBE_REFRESH_TOKEN")
+    if not (client_id and client_secret and refresh_token):
+        return None
+
+    return Credentials(
+        token=None,
+        refresh_token=refresh_token,
+        client_id=client_id,
+        client_secret=client_secret,
+        token_uri="https://oauth2.googleapis.com/token",
+        scopes=SCOPES,
+    )

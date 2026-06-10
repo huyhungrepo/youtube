@@ -1,0 +1,50 @@
+name: Đăng video YouTube
+
+# Chạy theo lịch + cho phép bấm chạy thủ công.
+# Vì video upload kèm publishAt nên YouTube tự công khai đúng giờ — workflow chỉ
+# cần đẩy các video chưa đăng lên (mỗi ngày một lần là đủ với hầu hết kênh).
+on:
+  schedule:
+    - cron: "0 1 * * *" # 01:00 UTC mỗi ngày (08:00 giờ VN)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Chỉ xem trước, không đăng thật"
+        type: boolean
+        default: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Cài đặt dependencies
+        run: pip install -r requirements.txt
+
+      - name: Khôi phục trạng thái đã đăng (tránh đăng trùng)
+        uses: actions/cache@v4
+        with:
+          path: state.json
+          # key gắn run_id để mỗi lần chạy lưu một cache mới; restore-keys khôi
+          # phục cache gần nhất -> state.json được cập nhật liên tục qua các lần.
+          key: youtube-upload-state-${{ github.run_id }}
+          restore-keys: |
+            youtube-upload-state-
+
+      - name: Đăng video
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+        run: |
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            python scripts/run.py --dry-run
+          else
+            python scripts/run.py --all
+          fi

@@ -69,11 +69,30 @@ Trạng thái đã đăng được lưu trong `state.json` để tránh đăng t
 YouTube Data API mặc định cấp **10.000 units/ngày**. Mỗi lần upload tốn khoảng
 **1.600 units** → đăng được ~6 video/ngày. Cần thêm thì xin tăng quota trong Cloud Console.
 
-## 7. Tự động hóa (tùy chọn)
+## 7. Tự động hóa với GitHub Actions
 
-Vì dùng `publishAt`, bạn **không cần** chạy liên tục — chỉ chạy khi có video mới. Nếu
-muốn tự động, có thể đặt lịch bằng `cron` hoặc GitHub Actions (lưu `token.json` /
-`client_secret.json` qua secret, không commit vào repo).
+Repo đã có sẵn workflow `.github/workflows/upload.yml` chạy mỗi ngày (và cho phép bấm
+chạy thủ công). Vì dùng `publishAt`, workflow chỉ cần đẩy các video chưa đăng lên —
+YouTube sẽ tự công khai đúng giờ.
+
+Vì CI không có trình duyệt, ta xác thực bằng **refresh token** qua biến môi trường:
+
+1. Trên máy cá nhân (đã có `credentials/client_secret.json`), chạy:
+   ```bash
+   python scripts/get_token.py
+   ```
+   Cấp quyền trong trình duyệt; script in ra 3 giá trị.
+2. Vào GitHub repo → **Settings → Secrets and variables → Actions**, tạo 3 secret:
+   `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`.
+3. Workflow tự dùng các secret này (không cần `client_secret.json` / `token.json` trên CI).
+
+Chạy thủ công: tab **Actions → Đăng video YouTube → Run workflow** (tick *dry_run* để xem trước).
+
+> Lịch chạy mặc định: 01:00 UTC (08:00 giờ VN) mỗi ngày — sửa dòng `cron` trong workflow nếu cần.
+> Trạng thái `state.json` được cache giữa các lần chạy để tránh đăng trùng.
+
+Chạy bằng `cron` trên máy/VPS riêng cũng được — chỉ cần đặt 3 biến môi trường trên rồi
+gọi `python scripts/run.py --all`.
 
 ## 8. Kiểm thử
 
