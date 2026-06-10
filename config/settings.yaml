@@ -1,0 +1,16 @@
+# Cấu hình chung cho công cụ đăng video YouTube.
+
+# ID folder trên Google Drive chứa video (lấy từ URL Drive: .../folders/<ID>).
+# Để trống nếu bạn luôn dùng drive_file_id trực tiếp trong videos.yaml.
+drive_folder_id: ""
+
+# Giá trị mặc định, dùng khi video không khai báo riêng.
+default_privacy: "private"      # private | public | unlisted
+default_category_id: "22"       # 22 = People & Blogs (xem README để biết danh sách)
+default_language: "vi"
+
+# Thư mục tạm để tải video về trước khi upload (tự xóa sau khi đăng xong).
+download_dir: "downloads"
+
+# File lưu trạng thái đã đăng (tránh đăng trùng).
+state_file: "state.json"

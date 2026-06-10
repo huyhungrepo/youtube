@@ -1,0 +1,25 @@
+# Credentials & tokens — KHÔNG BAO GIỜ commit
+credentials/*.json
+credentials/*.token
+*.token
+token.json
+client_secret*.json
+
+# Trạng thái runtime
+state.json
+downloads/
+*.tmp
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

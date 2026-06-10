@@ -1,0 +1,32 @@
+# Danh sách video cần đăng. Mỗi mục là một video.
+#
+# === GỢI Ý TỐI ƯU (SEO) ===
+#  - title: đặt từ khóa chính ở ĐẦU tiêu đề, ≤ 100 ký tự, hấp dẫn nhưng đúng nội dung.
+#  - description: DÒNG ĐẦU quan trọng nhất (hiện trong kết quả tìm kiếm) — nêu rõ
+#    nội dung + từ khóa. Thêm timestamp, link, hashtag (#) ở cuối. ≤ 5000 ký tự.
+#  - tags: dùng từ khóa người xem hay tìm; gồm cả biến thể & cụm dài. Tổng ≤ 500 ký tự.
+#  - thumbnail: ảnh 1280x720, chữ to rõ — tăng tỉ lệ click đáng kể.
+#  - publish_at: lên lịch đăng (privacy phải = private). YouTube tự công khai đúng giờ.
+
+videos:
+  - drive_file_id: "REPLACE_WITH_DRIVE_FILE_ID"   # hoặc dùng drive_file_name
+    # drive_file_name: "video1.mp4"
+    title: "Hướng dẫn X cho người mới — 5 bước đơn giản"
+    description: |
+      Trong video này bạn sẽ học cách làm X từ đầu, từng bước dễ làm theo.
+
+      00:00 Giới thiệu
+      01:30 Bước 1
+      ...
+
+      👉 Subscribe để xem thêm: https://youtube.com/@kenh-cua-ban
+      #huongdan #X #nguoimoi
+    tags:
+      - "hướng dẫn X"
+      - "X cho người mới"
+      - "cách làm X"
+    category_id: "22"           # People & Blogs
+    privacy: "private"          # private + publish_at => lên lịch
+    publish_at: "2026-06-15T09:00:00+07:00"
+    thumbnail: "thumbs/video1.jpg"   # tùy chọn; để trống nếu chưa có
+    playlist_id: ""                   # tùy chọn
