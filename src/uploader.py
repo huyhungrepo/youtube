@@ -57,10 +57,21 @@ def run(
     drive = DriveClient(creds)
     yt = YouTubeClient(creds, default_language=settings.default_language)
 
+    # Chống trùng dựa trên kênh (an toàn cho môi trường ephemeral như Routines):
+    # nếu kênh đã có video cùng tiêu đề thì bỏ qua.
+    try:
+        existing_titles = yt.get_uploaded_titles()
+    except Exception as exc:  # noqa: BLE001
+        print(f"⚠  Không lấy được danh sách video đã đăng trên kênh: {exc}")
+        existing_titles = set()
+
     for video in targets:
         ref = video.ref
         if state.get(ref, {}).get("video_id"):
             print(f"⏭  Bỏ qua '{video.title}' (đã đăng: {state[ref]['video_id']}).")
+            continue
+        if video.title in existing_titles:
+            print(f"⏭  Bỏ qua '{video.title}' (kênh đã có video cùng tiêu đề).")
             continue
 
         print(f"▶  Đang xử lý: {video.title}")

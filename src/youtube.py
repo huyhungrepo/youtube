@@ -60,6 +60,38 @@ class YouTubeClient:
 
         return response["id"]
 
+    def get_uploaded_titles(self) -> set[str]:
+        """Tập tiêu đề các video đã có trên kênh (gồm cả private & đã lên lịch).
+
+        Dùng để chống đăng trùng mà không phụ thuộc state local — quan trọng khi
+        chạy trong môi trường ephemeral (Routines / CI clone lại repo mỗi lần).
+        """
+        channels = self.service.channels().list(part="contentDetails", mine=True).execute()
+        items = channels.get("items", [])
+        if not items:
+            return set()
+        uploads_id = items[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+
+        titles: set[str] = set()
+        page_token = None
+        while True:
+            resp = (
+                self.service.playlistItems()
+                .list(
+                    part="snippet",
+                    playlistId=uploads_id,
+                    maxResults=50,
+                    pageToken=page_token,
+                )
+                .execute()
+            )
+            for it in resp.get("items", []):
+                titles.add(it["snippet"]["title"])
+            page_token = resp.get("nextPageToken")
+            if not page_token:
+                break
+        return titles
+
     def set_thumbnail(self, video_id: str, thumbnail_path: str) -> None:
         self.service.thumbnails().set(
             videoId=video_id, media_body=MediaFileUpload(thumbnail_path)

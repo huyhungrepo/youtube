@@ -69,7 +69,15 @@ Trạng thái đã đăng được lưu trong `state.json` để tránh đăng t
 YouTube Data API mặc định cấp **10.000 units/ngày**. Mỗi lần upload tốn khoảng
 **1.600 units** → đăng được ~6 video/ngày. Cần thêm thì xin tăng quota trong Cloud Console.
 
-## 7. Tự động hóa với GitHub Actions
+## 7. Tự động hóa
+
+Có 2 cách chạy tự động:
+
+- **Routines (Claude Code on the web)** — khuyên dùng nếu bạn dùng app Claude Code.
+  Xem hướng dẫn chi tiết trong [ROUTINES.md](ROUTINES.md).
+- **GitHub Actions** — xem bên dưới.
+
+### 7a. GitHub Actions
 
 Repo đã có sẵn workflow `.github/workflows/upload.yml` chạy mỗi ngày (và cho phép bấm
 chạy thủ công). Vì dùng `publishAt`, workflow chỉ cần đẩy các video chưa đăng lên —
